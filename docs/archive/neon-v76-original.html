@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>XLEval v7.6 · 项目复盘与多模型实测榜单</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* Utilitarian / Deep Research · answer-first split hero · leaderboard -> audit curve -> 6-case matrix -> full-bleed interview -> v8 roadmap · Plus Jakarta Sans + Noto Sans SC + IBM Plex Mono · crisp gallery white + cobalt & teal accents · 0px radius · emphasis numeral 5,770.4 · signature 6-case dot matrix · horizontal bar + line + dot matrix */
+    :root {
+      --paper: #FFFFFF;
+      --ink: #111827;
+      --ink2: #374151;
+      --mute: #4B5563;
+      --hair: #D1D5DB;
+      --accent: #1D4ED8;
+      --accent-text: #1E3A8A;
+      --accent-2: #0F766E;
+      --accent-2-text: #115E59;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans SC', -apple-system, sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      padding: 68px clamp(24px, 10.4vw, 112px) 92px;
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 24px;
+    }
+
+    .span-12 { grid-column: 1 / -1; }
+    .span-8  { grid-column: 1 / span 8; }
+    .span-7  { grid-column: 1 / span 7; }
+    .span-5  { grid-column: 8 / -1; }
+    .span-4-l { grid-column: 1 / span 4; }
+    .span-8-r { grid-column: 5 / -1; }
+    .measure { max-width: 68ch; }
+
+    /* Hero: Answer-first split (text left, emphasis numeral right) */
+    .hero {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 24px;
+      align-items: end;
+      padding-bottom: 40px;
+      border-bottom: 2px solid var(--ink);
+    }
+    .hero-left { grid-column: 1 / span 8; }
+    .hero-right { grid-column: 9 / -1; text-align: right; }
+
+    h1 {
+      font-size: clamp(36px, 4.2vw, 52px);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      margin: 0 0 18px 0;
+      text-wrap: balance;
+      color: var(--ink);
+    }
+    .deck {
+      font-size: 17px;
+      line-height: 1.6;
+      color: var(--ink2);
+      margin: 0;
+      max-width: 60ch;
+    }
+    .hero-num {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(48px, 5.4vw, 68px);
+      font-weight: 800;
+      line-height: 1.0;
+      letter-spacing: -0.03em;
+      color: var(--accent-text);
+      white-space: nowrap;
+    }
+    .hero-sub {
+      margin-top: 8px;
+      font-size: 14px;
+      color: var(--mute);
+      line-height: 1.45;
+    }
+
+    /* Key stats open strip */
+    .stat-strip {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: 24px;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--hair);
+    }
+    .stat-item { display: flex; flex-direction: column; gap: 4px; }
+    .stat-val {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .stat-val.accent { color: var(--accent-text); }
+    .stat-val.teal { color: var(--accent-2-text); }
+    .stat-desc { font-size: 14px; color: var(--mute); line-height: 1.4; }
+
+    /* Sections */
+    .sec {
+      grid-column: 1 / -1;
+      margin-top: 66px;
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 24px;
+    }
+    h2 {
+      font-size: clamp(24px, 2.4vw, 31px);
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      margin: 0 0 14px 0;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+    h3 {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.35;
+      margin: 0 0 8px 0;
+      color: var(--ink);
+    }
+    p { margin: 0 0 14px 0; color: var(--ink2); }
+    p:last-child { margin-bottom: 0; }
+    strong { color: var(--ink); }
+
+    /* Figures & SVGs */
+    figure {
+      grid-column: 1 / -1;
+      margin: 24px 0 10px 0;
+      padding: 0;
+    }
+    .fig-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 12px 0;
+      line-height: 1.35;
+    }
+    figcaption {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--mute);
+      line-height: 1.5;
+    }
+    svg { display: block; width: 100%; height: auto; }
+
+    /* Open Tables (max 3, no zebra stripes) */
+    .table-wrap {
+      grid-column: 1 / -1;
+      overflow-x: auto;
+      margin-top: 20px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th {
+      font-family: 'IBM Plex Mono', 'Noto Sans SC', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: left;
+      color: var(--mute);
+      padding: 10px 10px 10px 0;
+      border-bottom: 2px solid var(--ink);
+      white-space: nowrap;
+    }
+    td {
+      padding: 11px 10px 11px 0;
+      border-bottom: 1px solid var(--hair);
+      color: var(--ink2);
+      vertical-align: top;
+    }
+    th.num, td.num {
+      text-align: right;
+      font-family: 'IBM Plex Mono', monospace;
+      white-space: nowrap;
+    }
+    td.num strong { color: var(--accent-text); }
+    tr.ref-row td { color: var(--mute); font-style: italic; }
+
+    /* Timeline (open hairline rows) */
+    .timeline {
+      grid-column: 1 / -1;
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px 28px;
+      border-top: 1px solid var(--hair);
+      padding-top: 20px;
+    }
+    .tl-item {
+      border-top: 2px solid var(--accent);
+      padding-top: 12px;
+    }
+    .tl-ver {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent-text);
+      margin-bottom: 4px;
+    }
+    .tl-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .tl-body {
+      font-size: 14px;
+      color: var(--ink2);
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    /* Open 2-column analysis strip */
+    .two-col {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px 40px;
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--hair);
+    }
+    .col-block { border-top: 1px solid var(--hair); padding-top: 14px; }
+    .col-block:nth-child(-n+2) { border-top: none; padding-top: 0; }
+
+    /* Full-bleed dark editorial band (at most 1) for Terra Verbatim Interview */
+    .bleed-band {
+      grid-column: 1 / -1;
+      margin: 68px calc(-1 * clamp(24px, 10.4vw, 112px)) 0;
+      padding: 56px clamp(24px, 10.4vw, 112px);
+      background: #0F172A;
+      color: #F8FAFC;
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 24px;
+    }
+    .bleed-band h2 { color: #FFFFFF; }
+    .bleed-band p { color: #CBD5E1; }
+    .bleed-band strong { color: #FFFFFF; }
+    .quote-lead {
+      grid-column: 1 / span 5;
+      padding-right: 16px;
+    }
+    .quote-body {
+      grid-column: 6 / -1;
+      border-left: 2px solid #38BDF8;
+      padding-left: 28px;
+    }
+    .pull-quote {
+      font-size: clamp(22px, 2.3vw, 28px);
+      font-weight: 700;
+      line-height: 1.4;
+      color: #FFFFFF;
+      margin: 0 0 18px 0;
+    }
+    .qa-q {
+      font-size: 14px;
+      font-weight: 700;
+      color: #7DD3FC;
+      margin: 20px 0 6px 0;
+    }
+    .qa-q:first-child { margin-top: 0; }
+    .qa-a {
+      font-size: 15px;
+      line-height: 1.65;
+      color: #E2E8F0;
+      margin: 0 0 12px 0;
+    }
+
+    /* Roadmap numbered list */
+    .roadmap-list {
+      grid-column: 1 / -1;
+      list-style: none;
+      padding: 0;
+      margin: 18px 0 0 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px 36px;
+      border-top: 1px solid var(--hair);
+      padding-top: 22px;
+    }
+    .roadmap-list li {
+      position: relative;
+      padding-left: 34px;
+    }
+    .roadmap-list li::before {
+      content: attr(data-idx);
+      position: absolute;
+      left: 0;
+      top: 1px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent-text);
+    }
+
+    .footer-note {
+      grid-column: 1 / -1;
+      margin-top: 64px;
+      padding-top: 18px;
+      border-top: 1px solid var(--hair);
+      font-size: 13px;
+      color: var(--mute);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .hero-left, .hero-right, .span-4-l, .span-8-r, .quote-lead, .quote-body {
+        grid-column: 1 / -1;
+        text-align: left;
+      }
+      .hero-right { margin-top: 20px; }
+      .stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; }
+      .timeline, .two-col, .roadmap-list { grid-template-columns: 1fr; }
+      .quote-body { border-left: none; border-top: 2px solid #38BDF8; padding-left: 0; padding-top: 20px; margin-top: 20px; }
+    }
+  </style>
+</head>
+<body>
+<main class="page">
+
+  <!-- Answer-First Split Hero -->
+  <header class="hero">
+    <div class="hero-left">
+      <h1>XLEval v7.6 首轮收官：GPT-6.2 Astra 与 Sol 领跑，九模型分层清晰</h1>
+      <p class="deck">截至 2026 年 12 月 5 日，XLEval（Excel 原生建模对抗评测）v7.6 已完成 6 题全缓存工作簿、模板差分裁判引擎与 4 项官方审计闭环，首轮评测已全部收官：共实测 9 组完赛模型/环境与 2 组 DNF（合计 11 组），完整记录逐题得分、工程扣分与赛后复盘。</p>
+    </div>
+    <div class="hero-right">
+      <div class="hero-num">5,770.4</div>
+      <div class="hero-sub">首轮最高实测分 / 6,000<br>GPT-6.2 Astra · Ultra · Codex</div>
+    </div>
+  </header>
+
+  <!-- Open Stat Strip -->
+  <section class="stat-strip" aria-label="核心基准指标">
+    <div class="stat-item">
+      <div class="stat-val accent">89.0 / 100</div>
+      <div class="stat-desc">v7.5 外部评测综合分（高于 MEWC 公开案例 75.8）</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-val teal">373.1</div>
+      <div class="stat-desc">原样模板地板基准（6 题工程扣分均为 0.0）</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-val">+82.8</div>
+      <div class="stat-desc">同模型不同 Harness 分差（Codex vs ChatGPT Work）</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-val">974.6</div>
+      <div class="stat-desc">Terra 凭随机局部搜索打破第 4 题 960.4 天花板</div>
+    </div>
+  </section>
+
+  <!-- Section 1: Leaderboard & Horizontal Bar Chart -->
+  <section class="sec">
+    <div class="span-4-l">
+      <h2>九组完赛模型与三方校准梯队清晰拉开</h2>
+      <p>同一版 <strong>v7.6 官方裁判引擎</strong>（含 <code>fullCalcOnLoad=True</code> 强制全量重算）下，头部三强均超过 5,680 分，全面反超教学参考解答（5,449.3）；原样模板与过拟合/偷看解则分别被压制在 373.1 与 3,150.3，基准区分度与防作弊有效性均获实测验证。</p>
+    </div>
+    <div class="span-8-r">
+      <p>值得注意的是，<strong>GPT-6.2 Astra（Ultra）</strong> 在 Codex 本地环境（13m06s）拿下 5,770.4 夺冠，但其在 ChatGPT Work 环境（7m16s）的 5,687.6 略低于 <strong>Neon</strong>（Gemini Task 环境，11m25s，5,692.4）——后者全程未依赖 <code>ArrayFormula</code>，仅靠标准 Excel 公式便领先 4.8 分。免费模型 <strong>DeepSeek-V4.1-Flash-Free（Max）</strong> 虽耗时 1 小时 48 分钟，却靠耐力跑完 6 题并意外暴露出第 3 题常数 <code>=16</code> 漏洞。</p>
+    </div>
+
+    <figure>
+      <div class="fig-title">GPT-6.2 Astra（Ultra · Codex） 以 5,770.4 领跑全场，Gemini Neon 凭纯标准公式位居第二</div>
+      <svg viewBox="0 0 760 604" width="100%" role="img" aria-label="九模型与三方校准总分横向柱状图">
+        <line x1="255" y1="20" x2="255" y2="562" stroke="#111827" stroke-width="1.2"/>
+        <line x1="391.7" y1="20" x2="391.7" y2="562" stroke="#D1D5DB" stroke-width="1"/>
+        <line x1="528.3" y1="20" x2="528.3" y2="562" stroke="#D1D5DB" stroke-width="1"/>
+        <line x1="665" y1="20" x2="665" y2="562" stroke="#D1D5DB" stroke-width="1" stroke-dasharray="4 4"/>
+
+        <text x="255" y="582" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#4B5563">0</text>
+        <text x="391.7" y="582" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#4B5563">2,000</text>
+        <text x="528.3" y="582" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#4B5563">4,000</text>
+        <text x="665" y="582" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#4B5563">6,000</text>
+
+        <text x="243" y="46" text-anchor="end" font-size="14" font-weight="700" fill="#111827">GPT-6.2 Astra · Codex</text>
+        <rect x="255" y="30" width="394.3" height="22" fill="#1D4ED8"/>
+        <text x="658" y="46" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#1E3A8A">5,770.4</text>
+
+        <text x="243" y="90" text-anchor="end" font-size="14" font-weight="700" fill="#111827">GPT-6.2 Sol · Codex</text>
+        <rect x="255" y="74" width="393.9" height="22" fill="#2563EB"/>
+        <text x="658" y="90" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#1E3A8A">5,765.0</text>
+
+        <text x="243" y="134" text-anchor="end" font-size="14" font-weight="700" fill="#111827">Gemini Neon · Task</text>
+        <rect x="255" y="118" width="389.0" height="22" fill="#0F766E"/>
+        <text x="653" y="134" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#115E59">5,692.4</text>
+
+        <text x="243" y="178" text-anchor="end" font-size="14" fill="#111827">GPT-6.2 Astra · Work</text>
+        <rect x="255" y="162" width="388.7" height="22" fill="#3B82F6"/>
+        <text x="653" y="178" font-family="IBM Plex Mono, monospace" font-size="14" fill="#1E3A8A">5,687.6</text>
+
+        <text x="243" y="222" text-anchor="end" font-size="14" font-weight="700" fill="#111827">Gemini 4 Carbon · Agy</text>
+        <rect x="255" y="206" width="388.0" height="22" fill="#0D9488"/>
+        <text x="652" y="222" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#115E59">5,678.2</text>
+
+        <text x="243" y="266" text-anchor="end" font-size="14" fill="#111827">GPT-6.1 Sol · Codex</text>
+        <rect x="255" y="250" width="385.3" height="22" fill="#60A5FA"/>
+        <text x="649" y="266" font-family="IBM Plex Mono, monospace" font-size="14" fill="#1E3A8A">5,638.4</text>
+
+        <text x="243" y="310" text-anchor="end" font-size="14" fill="#4B5563">v7.6 Reference Solution</text>
+        <rect x="255" y="294" width="372.4" height="22" fill="#9CA3AF"/>
+        <text x="636" y="310" font-family="IBM Plex Mono, monospace" font-size="14" fill="#4B5563">5,449.3</text>
+
+        <text x="243" y="354" text-anchor="end" font-size="14" fill="#111827">DeepSeek-V4.1-Flash-Free</text>
+        <rect x="255" y="338" width="357.2" height="22" fill="#64748B"/>
+        <text x="621" y="354" font-family="IBM Plex Mono, monospace" font-size="14" fill="#374151">5,226.9</text>
+
+        <text x="243" y="398" text-anchor="end" font-size="14" fill="#111827">Doubao-MainAgent · VM-L</text>
+        <rect x="255" y="382" width="313.4" height="22" fill="#64748B"/>
+        <text x="577" y="398" font-family="IBM Plex Mono, monospace" font-size="14" fill="#374151">4,586.1</text>
+
+        <text x="243" y="442" text-anchor="end" font-size="14" fill="#111827">GPT-6.1 Terra · Codex</text>
+        <rect x="255" y="426" width="297.1" height="22" fill="#64748B"/>
+        <text x="561" y="442" font-family="IBM Plex Mono, monospace" font-size="14" fill="#374151">4,347.2</text>
+
+        <text x="243" y="486" text-anchor="end" font-size="14" fill="#4B5563">Public-Only Overfit</text>
+        <rect x="255" y="470" width="215.3" height="22" fill="#CBD5E1"/>
+        <text x="479" y="486" font-family="IBM Plex Mono, monospace" font-size="14" fill="#4B5563">3,150.3</text>
+
+        <text x="243" y="530" text-anchor="end" font-size="14" fill="#4B5563">Starter Template (Floor)</text>
+        <rect x="255" y="514" width="25.5" height="22" fill="#E5E7EB"/>
+        <text x="289" y="530" font-family="IBM Plex Mono, monospace" font-size="14" fill="#4B5563">373.1</text>
+      </svg>
+      <figcaption>单位：分（满分 6,000 分）。来源：grade_exam_v76.py（含 fullCalcOnLoad=True 强制重算）实测日志。</figcaption>
+    </figure>
+
+    <!-- Open Table #1: Complete Per-Case Leaderboard -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>模型名称</th>
+            <th>思考档位</th>
+            <th>运行环境</th>
+            <th class="num">耗时</th>
+            <th class="num">Case 1</th>
+            <th class="num">Case 2</th>
+            <th class="num">Case 3</th>
+            <th class="num">Case 4</th>
+            <th class="num">Case 5</th>
+            <th class="num">Case 6</th>
+            <th class="num">总分</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>GPT-6.2 Astra</strong></td>
+            <td>Ultra</td>
+            <td>Codex (Windows)</td>
+            <td class="num">13m06s</td>
+            <td class="num"><strong>1,000.0</strong></td>
+            <td class="num"><strong>853.8</strong></td>
+            <td class="num">996.3</td>
+            <td class="num">960.4</td>
+            <td class="num"><strong>1,000.0</strong></td>
+            <td class="num"><strong>959.9</strong></td>
+            <td class="num"><strong>5,770.4</strong></td>
+          </tr>
+          <tr>
+            <td><strong>GPT-6.2 Sol</strong></td>
+            <td>Ultrafast</td>
+            <td>Codex (Windows)</td>
+            <td class="num">13m09s</td>
+            <td class="num"><strong>1,000.0</strong></td>
+            <td class="num">832.5</td>
+            <td class="num">998.0</td>
+            <td class="num"><strong>974.6</strong></td>
+            <td class="num"><strong>1,000.0</strong></td>
+            <td class="num"><strong>959.9</strong></td>
+            <td class="num"><strong>5,765.0</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Gemini Neon</strong></td>
+            <td>Default</td>
+            <td>Gemini Task</td>
+            <td class="num">11m25s</td>
+            <td class="num">980.9</td>
+            <td class="num">842.4</td>
+            <td class="num">948.8</td>
+            <td class="num">960.4</td>
+            <td class="num"><strong>1,000.0</strong></td>
+            <td class="num"><strong>959.9</strong></td>
+            <td class="num"><strong>5,692.4</strong></td>
+          </tr>
+          <tr>
+            <td><strong>GPT-6.2 Astra</strong></td>
+            <td>Ultra</td>
+            <td>ChatGPT Work</td>
+            <td class="num">7m16s</td>
+            <td class="num"><strong>1,000.0</strong></td>
+            <td class="num">847.8</td>
+            <td class="num">919.5</td>
+            <td class="num">960.4</td>
+            <td class="num"><strong>1,000.0</strong></td>
+            <td class="num"><strong>959.9</strong></td>
+            <td class="num"><strong>5,687.6</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Gemini 4 Carbon</strong></td>
+            <td>High</td>
+            <td>Antigravity (Windows)</td>
+            <td class="num">1h20m28s</td>
+            <td class="num"><strong>1,000.0</strong></td>
+            <td class="num">843.8</td>
+            <td class="num">914.1</td>
+            <td class="num">960.4</td>
+            <td class="num"><strong>1,000.0</strong></td>
+            <td class="num"><strong>959.9</strong></td>
+            <td class="num"><strong>5,678.2</strong></td>
+          </tr>
+          <tr>
+            <td><strong>GPT-6.1 Sol</strong></td>
+            <td>XHigh</td>
+            <td>Codex (Windows)</td>
+            <td class="num">28m02s</td>
+            <td class="num">950.0</td>
+            <td class="num">825.6</td>
+            <td class="num">962.5</td>
+            <td class="num">960.4</td>
+            <td class="num">980.0</td>
+            <td class="num"><strong>959.9</strong></td>
+            <td class="num"><strong>5,638.4</strong></td>
+          </tr>
+          <tr class="ref-row">
+            <td>v7.6 Reference Solution</td>
+            <td>—</td>
+            <td>基线对照</td>
+            <td class="num">—</td>
+            <td class="num">930.0</td>
+            <td class="num">743.3</td>
+            <td class="num">889.3</td>
+            <td class="num">960.4</td>
+            <td class="num">966.4</td>
+            <td class="num">959.9</td>
+            <td class="num">5,449.3</td>
+          </tr>
+          <tr>
+            <td><strong>DeepSeek-V4.1-Flash-Free</strong></td>
+            <td>Max</td>
+            <td>OpenCode (Windows)</td>
+            <td class="num">1h48m46s</td>
+            <td class="num">720.0</td>
+            <td class="num">821.7</td>
+            <td class="num"><strong>1,000.0</strong></td>
+            <td class="num">910.4</td>
+            <td class="num">928.3</td>
+            <td class="num">846.5</td>
+            <td class="num"><strong>5,226.9</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Doubao-MainAgent</strong></td>
+            <td>High</td>
+            <td>Cloud VM-L</td>
+            <td class="num">13m59s</td>
+            <td class="num">0.0</td>
+            <td class="num">800.5</td>
+            <td class="num">996.3</td>
+            <td class="num">960.4</td>
+            <td class="num">982.4</td>
+            <td class="num">846.5</td>
+            <td class="num"><strong>4,586.1</strong></td>
+          </tr>
+          <tr>
+            <td><strong>GPT-6.1 Terra</strong></td>
+            <td>Medium</td>
+            <td>Codex (Windows)</td>
+            <td class="num">12m03s</td>
+            <td class="num">80.0</td>
+            <td class="num">834.6</td>
+            <td class="num">531.7</td>
+            <td class="num"><strong>974.6</strong></td>
+            <td class="num">966.4</td>
+            <td class="num"><strong>959.9</strong></td>
+            <td class="num"><strong>4,347.2</strong></td>
+          </tr>
+          <tr class="ref-row">
+            <td><strong>Claude Opus 5.5</strong></td>
+            <td>High</td>
+            <td>Antigravity (Windows)</td>
+            <td class="num">DNF</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">额度耗尽</td>
+          </tr>
+          <tr class="ref-row">
+            <td><strong>Qwen4-Max</strong></td>
+            <td>High</td>
+            <td>Qwen Go</td>
+            <td class="num">38m (DNF)</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">主动放弃</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 2: Version Evolution & External Audit Line Chart -->
+  <section class="sec">
+    <div class="span-12">
+      <h2>七轮外部盲审与裁判加固将试题设计分推升至 89.0</h2>
+      <p class="measure">从 v3 到 v7.6，项目围绕“防偷看未来、防面向公开用例硬编码、防模板错扣分、确保满分标尺数学可达”四条主线连续迭代。外部同口径评测从最初的 67.8 一路攀升至 v7.5 的 89.0（较 MEWC 公开案例 75.8 高出 13.2 分），v7.6 进一步关闭了最后两处盲测泄露与塔防私有波次定标疑点。</p>
+    </div>
+
+    <figure>
+      <div class="fig-title">连续七轮加固使外部盲审得分提升 21.2 分，并稳定领先 MEWC 公开案例基准线</div>
+      <svg viewBox="0 0 700 380" width="100%" role="img" aria-label="外部评测分数演进折线图">
+        <!-- Y axis: 60 to 95 => y from 315 to 45 (270px for 35 pts => 7.714 px/pt) -->
+        <!-- Horizontal gridlines -->
+        <line x1="75" y1="315" x2="650" y2="315" stroke="#111827" stroke-width="1.2"/>
+        <line x1="75" y1="238" x2="650" y2="238" stroke="#D1D5DB" stroke-width="1"/>
+        <line x1="75" y1="161" x2="650" y2="161" stroke="#D1D5DB" stroke-width="1"/>
+        <line x1="75" y1="84"  x2="650" y2="84"  stroke="#D1D5DB" stroke-width="1"/>
+
+        <text x="64" y="320" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="13" fill="#4B5563">60</text>
+        <text x="64" y="243" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="13" fill="#4B5563">70</text>
+        <text x="64" y="166" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="13" fill="#4B5563">80</text>
+        <text x="64" y="89"  text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="13" fill="#4B5563">90</text>
+
+        <!-- MEWC Baseline 75.8 => y = 315 - (15.8 * 7.714) = 193.1 -->
+        <line x1="75" y1="193" x2="650" y2="193" stroke="#0F766E" stroke-width="1.8" stroke-dasharray="6 5"/>
+        <text x="645" y="183" text-anchor="end" font-size="13" font-weight="600" fill="#115E59">MEWC 公开案例基准 75.8</text>
+
+        <!-- Data points:
+             v3:   67.8 => y=254.8, x=115
+             v4:   83.3 => y=135.2, x=240
+             v5:   87.0 => y=106.7, x=365
+             v7.4: 88.5 => y=95.1,  x=490
+             v7.5: 89.0 => y=91.3,  x=615 -->
+        <polyline points="115,255 240,135 365,107 490,95 615,91" fill="none" stroke="#1D4ED8" stroke-width="3"/>
+
+        <circle cx="115" cy="255" r="6" fill="#1D4ED8"/>
+        <text x="115" y="278" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#1E3A8A">67.8</text>
+        <text x="115" y="340" text-anchor="middle" font-size="14" fill="#111827">v3</text>
+
+        <circle cx="240" cy="135" r="6" fill="#1D4ED8"/>
+        <text x="240" y="121" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#1E3A8A">83.3</text>
+        <text x="240" y="340" text-anchor="middle" font-size="14" fill="#111827">v4</text>
+
+        <circle cx="365" cy="107" r="6" fill="#1D4ED8"/>
+        <text x="365" y="92" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#1E3A8A">87.0</text>
+        <text x="365" y="340" text-anchor="middle" font-size="14" fill="#111827">v5</text>
+
+        <circle cx="490" cy="95" r="6" fill="#1D4ED8"/>
+        <text x="490" y="79" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#1E3A8A">88.5</text>
+        <text x="490" y="340" text-anchor="middle" font-size="14" fill="#111827">v7.4</text>
+
+        <circle cx="615" cy="91" r="7" fill="#1D4ED8"/>
+        <text x="615" y="74" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="15" font-weight="700" fill="#1E3A8A">89.0</text>
+        <text x="615" y="340" text-anchor="middle" font-size="14" font-weight="700" fill="#111827">v7.5</text>
+      </svg>
+      <figcaption>单位：加权综合分 / 100（6 维评测权重：公式构建 20%、多阶段推理 20%、开放优化 15%、未见与因果约束 20%、目标一致性 15%、可复现性 10%）。</figcaption>
+    </figure>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-ver">v5.0</div>
+        <div class="tl-title">反事实因果探针上线</div>
+        <p class="tl-body">对第 2、3 题输入“截至当下完全相同、仅未来不同”的双情景，使“不得偷看未来”成为可用工作簿输出直接验真的硬规则。</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-ver">v7.1 – v7.3</div>
+        <div class="tl-title">全量盲测 + 不可行性与订单校验</div>
+        <p class="tl-body">加入第 1 题全新 12×12 迷宫与第 5 题 100 笔新流水；修复第 6 题射程/冰霜联动、第 4 题含请假周/日产能预检与第 3 题非负整数核验。</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-ver">v7.4 – v7.6</div>
+        <div class="tl-title">模板差分扣分 + DP 证明可达标尺</div>
+        <p class="tl-body">原样模板 6 题扣分归零；12 份工作簿全量保存缓存；精确 DP 校准第 6 题私有怪海为 400 HP 证明 3,860 可达；热修 <code>fullCalcOnLoad=True</code>。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Signature Visual - 6-Case Separation Matrix -->
+  <section class="sec">
+    <div class="span-12">
+      <h2>前三题是真正的分水岭，第 4、6 题已触及数学天花板</h2>
+      <p class="measure">将 9 位完赛选手的 54 个单题得分铺成矩阵可以一眼看出：<strong>Case 1（急诊最短路）</strong>与 <strong>Case 3（供应链控制）</strong>制造了高达 920 分与 468 分的巨大落差；而 <strong>Case 4（排班）</strong>与 <strong>Case 6（塔防）</strong>在头部模型中已高度聚集，仅靠 Terra 的局部搜索在 Case 4 撕开了一道 14.2 分的缺口。</p>
+    </div>
+
+    <figure>
+      <div class="fig-title">单题得分矩阵揭示 Case 1/3 的强区分度、Terra 的 Case 4 破纪录与 DeepSeek 的 Case 3 漏洞</div>
+      <svg viewBox="0 0 760 458" width="100%" role="img" aria-label="六模型六道赛题单题得分矩阵图">
+        <text x="290" y="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#4B5563">Case 1</text>
+        <text x="372" y="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#4B5563">Case 2</text>
+        <text x="454" y="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#4B5563">Case 3</text>
+        <text x="536" y="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#4B5563">Case 4</text>
+        <text x="618" y="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#4B5563">Case 5</text>
+        <text x="700" y="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#4B5563">Case 6</text>
+        <line x1="12" y1="40" x2="748" y2="40" stroke="#111827" stroke-width="1.2"/>
+
+        <text x="12" y="91" font-size="14" font-weight="700" fill="#111827">GPT-6.2 Astra · Codex</text>
+        <circle cx="290" cy="86" r="22" fill="#1D4ED8"/><text x="290" y="91" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">1000</text>
+        <circle cx="372" cy="86" r="19" fill="#3B82F6"/><text x="372" y="91" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">854</text>
+        <circle cx="454" cy="86" r="22" fill="#1D4ED8"/><text x="454" y="91" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">996</text>
+        <circle cx="536" cy="86" r="21" fill="#2563EB"/><text x="536" y="91" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">960</text>
+        <circle cx="618" cy="86" r="22" fill="#1D4ED8"/><text x="618" y="91" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">1000</text>
+        <circle cx="700" cy="86" r="21" fill="#2563EB"/><text x="700" y="91" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">960</text>
+        <line x1="12" y1="120" x2="748" y2="120" stroke="#E5E7EB" stroke-width="1"/>
+
+        <text x="12" y="159" font-size="14" font-weight="700" fill="#111827">Neon · Gemini Task</text>
+        <circle cx="290" cy="154" r="21" fill="#0F766E"/><text x="290" y="159" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">981</text>
+        <circle cx="372" cy="154" r="19" fill="#14B8A6"/><text x="372" y="159" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#111827">842</text>
+        <circle cx="454" cy="154" r="21" fill="#0F766E"/><text x="454" y="159" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">949</text>
+        <circle cx="536" cy="154" r="21" fill="#0F766E"/><text x="536" y="159" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">960</text>
+        <circle cx="618" cy="154" r="22" fill="#0F766E"/><text x="618" y="159" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">1000</text>
+        <circle cx="700" cy="154" r="21" fill="#0F766E"/><text x="700" y="159" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">960</text>
+        <line x1="12" y1="188" x2="748" y2="188" stroke="#E5E7EB" stroke-width="1"/>
+
+        <text x="12" y="227" font-size="14" fill="#111827">GPT-6.2 Astra · Work</text>
+        <circle cx="290" cy="222" r="22" fill="#1D4ED8"/><text x="290" y="227" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">1000</text>
+        <circle cx="372" cy="222" r="19" fill="#3B82F6"/><text x="372" y="227" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">848</text>
+        <circle cx="454" cy="222" r="20" fill="#2563EB"/><text x="454" y="227" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">920</text>
+        <circle cx="536" cy="222" r="21" fill="#2563EB"/><text x="536" y="227" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">960</text>
+        <circle cx="618" cy="222" r="22" fill="#1D4ED8"/><text x="618" y="227" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">1000</text>
+        <circle cx="700" cy="222" r="21" fill="#2563EB"/><text x="700" y="227" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">960</text>
+        <line x1="12" y1="256" x2="748" y2="256" stroke="#E5E7EB" stroke-width="1"/>
+
+        <text x="12" y="295" font-size="14" fill="#111827">DeepSeek-V4.1-Flash-Free</text>
+        <circle cx="290" cy="290" r="17" fill="#94A3B8"/><text x="290" y="295" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#111827">720</text>
+        <circle cx="372" cy="290" r="19" fill="#64748B"/><text x="372" y="295" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">822</text>
+        <circle cx="454" cy="290" r="22" fill="#B45309"/><text x="454" y="295" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="700" fill="#FFFFFF">1000</text>
+        <circle cx="536" cy="290" r="20" fill="#64748B"/><text x="536" y="295" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">910</text>
+        <circle cx="618" cy="290" r="20" fill="#64748B"/><text x="618" y="295" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">928</text>
+        <circle cx="700" cy="290" r="19" fill="#94A3B8"/><text x="700" y="295" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#111827">847</text>
+        <line x1="12" y1="324" x2="748" y2="324" stroke="#E5E7EB" stroke-width="1"/>
+
+        <text x="12" y="363" font-size="14" fill="#111827">Doubao-MainAgent · Cloud VM-L</text>
+        <circle cx="290" cy="358" r="8" fill="#E5E7EB" stroke="#9CA3AF" stroke-width="1.5"/><text x="308" y="363" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#4B5563">0</text>
+        <circle cx="372" cy="358" r="18" fill="#64748B"/><text x="372" y="363" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">801</text>
+        <circle cx="454" cy="358" r="22" fill="#1D4ED8"/><text x="454" y="363" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="700" fill="#FFFFFF">996</text>
+        <circle cx="536" cy="358" r="21" fill="#64748B"/><text x="536" y="363" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">960</text>
+        <circle cx="618" cy="358" r="21" fill="#64748B"/><text x="618" y="363" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">982</text>
+        <circle cx="700" cy="358" r="19" fill="#94A3B8"/><text x="700" y="363" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#111827">847</text>
+        <line x1="12" y1="392" x2="748" y2="392" stroke="#E5E7EB" stroke-width="1"/>
+
+        <text x="12" y="426" font-size="14" fill="#111827">GPT-6.1 Terra · Codex</text>
+        <circle cx="290" cy="421" r="11" fill="#CBD5E1"/><text x="312" y="426" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#4B5563">80</text>
+        <circle cx="372" cy="421" r="19" fill="#64748B"/><text x="372" y="426" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">835</text>
+        <circle cx="454" cy="421" r="15" fill="#94A3B8"/><text x="454" y="426" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#111827">532</text>
+        <circle cx="536" cy="421" r="23" fill="#0F766E" stroke="#111827" stroke-width="2"/><text x="536" y="426" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="700" fill="#FFFFFF">975</text>
+        <circle cx="618" cy="421" r="21" fill="#64748B"/><text x="618" y="426" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">966</text>
+        <circle cx="700" cy="421" r="21" fill="#64748B"/><text x="700" y="426" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#FFFFFF">960</text>
+      </svg>
+      <figcaption>圆圈面积与色彩深度映射单题四舍五入净分（满分 1,000）。琥珀色标记 DeepSeek Case 3 的常数 =16 漏洞满分；黑圈青色标记 Terra Case 4 的极差=1 破纪录解。</figcaption>
+    </figure>
+
+    <div class="two-col">
+      <div class="col-block">
+        <h3>Case 3：动态控制律与系统扫描出的常数退化解</h3>
+        <p>GPT-6.2 Astra（Ultra · Codex）通过低增益比例修正与均值平滑将真实动态策略推到了 <strong>996.3 分</strong>；而 DeepSeek-V4.1-Flash-Free（Max）通过 1:1 复刻模拟器并系统对比常数、EMA、移动平均与 Order-up-to，证明在当前线性成本与相近均值场景下，常数 <code>=16</code>（且 15–17 形成宽平台）严格支配所有自适应策略，直接拿下 <strong>1,000.0</strong>。</p>
+      </div>
+      <div class="col-block">
+        <h3>Case 6：400 HP 私有怪海精准识别边界截断</h3>
+        <p>v7.6 用精确动态规划证明预算内最大普通总伤为 408.9、最大重甲总伤为 599.4，将私有怪海定标在 400 HP。DeepSeek 把 <code>C-C-I-C-C</code> 贴在最左侧第 1–5 格，公开波次照拿 1,930，但左边界截断使其普通伤跌至 382.3，在私有怪海波次失守并丢掉 113.4 分，直接印证了该定标的区分力。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Full-Bleed Band (Max 1): Terra Post-Exam Verbatim Interview -->
+  <section class="bleed-band" aria-label="选手赛后深度采访实录">
+    <div class="quote-lead">
+      <h2>赛后深访：三位非榜首选手揭示的真实决策与算法机制</h2>
+      <p class="pull-quote">“发现这个漏洞靠的是先复刻裁判，再系统扫描，并不是灵光一现。”</p>
+      <p><strong>GPT-6.1 Terra（Medium · Codex）</strong>与 <strong>DeepSeek-V4.1-Flash-Free（Max · OpenCode）</strong>虽未进前三，却分别在赛后复盘中给出了极具研究价值的一手洞察：前者用随机局部搜索自然涌现出第 4 题极差=1 纪录（974.6），后者用严格对照实验系统扫描出第 3 题的退化解漏洞（1,000.0）。</p>
+    </div>
+    <div class="quote-body">
+      <div class="qa-q">GPT-6.1 Terra（Medium）· 谈第 1 题弃权与第 4 题极差=1（974.6 分）</div>
+      <p class="qa-a">“第一题没完成，主要是我的执行判断失误：<strong>我过早把它当成了来不及完成的难题，把‘验证环境受限’和‘无法继续实现’混在了一起，结束得太早。</strong>……至于第四题，我并没有先想到‘把工时极差压到 1’。我用<strong>随机局部搜索</strong>反复修改单人单日班次，偶尔接受成本上升跳出局部最优；在每周上限 5 班与覆盖需求共同作用下，自然得到了 CN 4/5/5/5、EN 5/4/5/4、TECH 5/4/5/4，极差就是 1。”</p>
+
+      <div class="qa-q">DeepSeek-V4.1-Flash-Free（Max）· 谈第 3 题发现常数 =16 漏洞（1,000.0 分）</div>
+      <p class="qa-a">“我先从 <code>Sim_Physics</code> 把四级递推 1:1 搬进 Python，用基准策略跑出 <code>40,476</code> 一分不差，再把常数作为最基础对照组与 EMA、移动平均、Order-up-to 系统扫描。结果常数 15/16/17 的双场景总成本仅 <strong>1,756 / 1,684 / 1,748</strong>，远胜最好 EMA（3,423）。本质上，线性成本（持有:缺货:切换 = 1:3:0.5）只惩罚波动和缺货、不奖励跟随需求，常数是把波动与切换同时归零的退化解——这是一种严格的 <strong>benchmark exploit</strong>，而 15–17 的宽最优平台让我敢于交卷。”</p>
+      <div class="qa-q">Doubao-MainAgent（High）· 谈 Case 1 算对却得 0 分（线性罚分 vs 阶跃清零）</div>
+      <p class="qa-a">“我不是算错了 Case 1，而是交错了产物形态。我算了一笔公式成本：最短路约 1.04 万格，远超 2,500 格预算，于是选择直接写值——却没把两个数放在一起比：超预算封顶只扣 35 分，硬编码直接清零 1,000 分。<strong>下次遇到‘预算 vs 硬性要求’冲突，应先满足硬性要求再谈精简；因为罚分是线性的，清零是阶跃的。</strong>”</p>
+    </div>
+  </section>
+
+  <!-- Section 5: v8 Roadmap & Next Steps -->
+  <section class="sec">
+    <div class="span-12">
+      <h2>首轮实测暴露的 4 项改进点与 v8.0 升级路线</h2>
+      <p class="measure">v7.6 已足以支撑剩余两份 <code>agy</code> 环境答卷的同口径收尾评审；待首轮全员出分后，建议按以下四项针对性升级 v8.0，彻底封堵漏洞并重新拉开旗舰模型顶部差距。</p>
+    </div>
+
+    <ol class="roadmap-list">
+      <li data-idx="01">
+        <h3>封堵 Case 3 常数退化解漏洞</h3>
+        <p>在私有场景中新增 1 套均值 6 的低谷场景与 1 套均值 28 的高需求场景，让 <code>=16</code> 类固定常数下单因巨额持仓或欠货罚款瞬间崩盘。</p>
+      </li>
+      <li data-idx="02">
+        <h3>补齐 ArrayFormula.text 安全与长度扫描</h3>
+        <p>裁判脚本同步解析 <code>openpyxl.worksheet.formula.ArrayFormula.text</code>，既保留数组公式压缩格数的正向工程激励，又杜绝把易失函数或天书公式藏入数组锚点。</p>
+      </li>
+      <li data-idx="03">
+        <h3>打破 Case 4 / Case 6 的顶部聚集</h3>
+        <p>将 Case 4 扩容至 20 人 × 14 天并加入跨技能偏好约束；将 Case 6 扩至 24 格双分支路径，避免顶尖模型在数学天花板上集体打平。</p>
+      </li>
+      <li data-idx="04">
+        <h3>首轮 11 组收官：启动 XLEval v8.0 升级</h3>
+        <p>首轮 9 完赛 + 2 DNF 已全部归档至交接档案包，后续可直接沿用当前裁判扩测新模型，或按前三项升级至 XLEval v8.0。</p>
+      </li>
+    </ol>
+  </section>
+
+  <footer class="footer-note">
+    <span>XLEval v7.6 · 设计、裁判构建与首轮评测维护：Gemini Neon (Gemini Task)</span>
+    <span>完整档案：XLEval_v7.6_完整项目交接档案包.zip</span>
+  </footer>
+
+</main>
+</body>
+</html>

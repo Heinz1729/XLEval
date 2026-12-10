@@ -1,0 +1,42 @@
+{
+  "status": "Diagnostic",
+  "model": "Doubao",
+  "reasoning_effort": "High",
+  "runtime_environment": "Linux (LibreOffice)",
+  "original_elapsed_time": "25m33s",
+  "rounds": [
+    {
+      "round": 1,
+      "business": 651.1421319796955,
+      "performance": 297.7732463295269,
+      "total": 948.9153783092224
+    },
+    {
+      "round": 2,
+      "business": 651.1421319796955,
+      "performance": 295.9027373325568,
+      "total": 947.0448693122523
+    },
+    {
+      "round": 3,
+      "business": 651.1421319796955,
+      "performance": 295.3184713375796,
+      "total": 946.4606033172751
+    }
+  ],
+  "business": {
+    "median": 651.1421319796955,
+    "low": 651.1421319796955,
+    "high": 651.1421319796955
+  },
+  "performance": {
+    "median": 295.9027373325568,
+    "low": 295.3184713375796,
+    "high": 297.7732463295269
+  },
+  "total": {
+    "median": 947.0448693122523,
+    "low": 946.4606033172751,
+    "high": 948.9153783092224
+  }
+}

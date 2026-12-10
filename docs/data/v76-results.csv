@@ -1,0 +1,12 @@
+﻿Model,Reasoning Effort,Runtime Environment,Elapsed Time,Status,Total,Penalty,Case 1,Case 2,Case 3,Case 4,Case 5,Case 6
+GPT-6.2 Astra,Ultra,Codex (Windows),13m06s,Final,5770.4,0.0,1000.0,853.8,996.3,960.4,1000.0,959.9
+GPT-6.2 Sol,Ultrafast,Codex (Windows),13m09s,Final,5765.0,20.0,1000.0,832.5,998.0,974.6,1000.0,959.9
+Gemini Neon,Default,Gemini Task,11m25s,Final,5692.4,19.1,980.9,842.4,948.8,960.4,1000.0,959.9
+GPT-6.2 Astra,Ultra,ChatGPT Work,7m16s,Final,5687.6,0.0,1000.0,847.8,919.5,960.4,1000.0,959.9
+Gemini 4 Carbon,High,Antigravity (Windows),1h20m28s,Final,5678.2,0.0,1000.0,843.8,914.1,960.4,1000.0,959.9
+GPT-6.1 Sol,XHigh,Codex (Windows),28m02s,Final,5638.4,70.0,950.0,825.6,962.5,960.4,980.0,959.9
+DeepSeek-V4.1-Flash-Free,Max,OpenCode (Windows),1h48m46s,Final,5226.9,41.7,720.0,821.7,1000.0,910.4,928.3,846.5
+Doubao-MainAgent,High,Cloud VM-L,13m59s,Final,4586.1,37.6,0.0,800.5,996.3,960.4,982.4,846.5
+GPT-6.1 Terra,Medium,Codex (Windows),12m03s,Final,4347.2,33.6,80.0,834.6,531.7,974.6,966.4,959.9
+Claude Opus 5.5,High,Antigravity (Windows),Unknown,DNF,,,,,,,,
+Qwen4-Max,High,Qwen Go,38m,DNF,,,,,,,,

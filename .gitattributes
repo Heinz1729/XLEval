@@ -1,0 +1,6 @@
+# Frozen files and their published hashes must survive checkout on every platform.
+exam/** -text
+docs/data/** -text
+docs/archive/** -text
+*.zip binary
+*.xlsx binary
