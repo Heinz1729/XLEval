@@ -18,19 +18,24 @@ python -X utf8 -B grade_six.py submission --public --out public-result
 
 ## v8.7.3 六题联合榜
 
-| Model | Reasoning Effort | Runtime Environment | Elapsed Time | 状态 | 经营分 | 重算分 | 总分中位 | 三轮范围 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| GPT-6.2 Astra | Ultra | Codex (Windows) | 21m34s | Final | 4,067.09 | 1,657.74 | 5,724.83 | 5,715.22–5,754.72 |
-| GPT-6.2 Sol | High | Codex (Windows) | 21m59s | Final | 4,004.05 | 1,608.28 | 5,612.32 | 5,609.31–5,627.89 |
-| Gemini 4 Neon | Medium | Linux Sandbox | 15m12s | Final | 3,844.45 | 1,615.23 | 5,459.69 | 5,455.79–5,463.15 |
-| GPT-6.1 Terra | High | Codex (Windows) | 6m35s | Final | 3,668.42 | 1,441.93 | 5,110.36 | 5,104.18–5,115.67 |
-| Doubao | High | Linux (LibreOffice) | 25m33s | Partial | 2,245.60 | 989.62 | 3,235.21 | 3,234.85–3,248.90 |
+| 名次 | Model | Reasoning Effort | Speed | Runtime Environment | Elapsed Time | 作答方式 | 状态 | 有效题数 | 经营 / 4,200 | 重算 / 1,800 | 总分中位 / 6,000 | 三轮总分范围 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | GPT-6.2 Astra | Ultra | Unknown | Codex (Windows) | 21m34s | 两场历史原卷合并 | Final | 6 | 4,067.09 | 1,657.74 | 5,724.83 | 5,715.22–5,754.72 |
+| 2 | GPT-6.2 Sol | High | Unknown | Codex (Windows) | 21m59s | 两场历史原卷合并 | Final | 6 | 4,004.05 | 1,608.28 | 5,612.32 | 5,609.31–5,627.89 |
+| 3 | GPT-6.3 Astra | Ultra | Ultrafast | Codex (Windows) | 10m03s | 六题联合盲测 | Final | 6 | 3,987.94 | 1,559.70 | 5,547.63 | 5,534.01–5,643.33 |
+| 4 | Gemini 4 Neon | Medium | Unknown | Linux Sandbox | 15m12s | 六题联合盲测 | Final | 6 | 3,844.45 | 1,615.23 | 5,459.69 | 5,455.79–5,463.15 |
+| 5 | GPT-6.1 Terra | High | Unknown | Codex (Windows) | 6m35s | 两场历史原卷合并 | Final | 6 | 3,668.42 | 1,441.93 | 5,110.36 | 5,104.18–5,115.67 |
+| 6 | Doubao | High | Standard | Linux (LibreOffice) | 25m33s | 六题联合盲测 | Partial | 4 | 2,245.60 | 989.62 | 3,235.21 | 3,234.85–3,248.90 |
 
-三组内部对照复用两场签封答卷，耗时为两场之和。两份外部卷来自一次六题联考；计时由项目方提供。[完整精度和三轮总分](docs/data/leaderboard-v873.csv)
+三组内部对照复用两场签封答卷，耗时为两场之和。GPT-6.3 Astra、Gemini 4 Neon 和 Doubao 各完成一次六题联考。Speed 为作答速度设置，Unknown 表示当时未记录。[完整精度和三轮总分](docs/data/leaderboard-v873.csv)
+
+## GPT-6.3 Astra 联考复盘
+
+GPT-6.3 Astra 用时 10m03s，六题全部有效，三轮中位数 5,547.63 分，列第 3。与 GPT-6.2 Sol 相差 64.69 分，第三轮领先 15.44 分。两份答卷各自的经营分三轮不变，名次翻转来自重算计时。两代 Astra 的经营分差最大的一题是四级供应链，GPT-6.3 Astra 比 GPT-6.2 Astra 低 53.14 分。[逐题比较与三轮分差图](https://heinz1729.github.io/XLEval/#astra63) · [18 条逐轮计分记录](docs/data/ext-astra63-01-rounds.csv)
 
 ## Doubao 的诊断复测
 
-正式原卷为 Partial，有四题获分。只给 Case 4 补右括号后，单题中位 947.04。只给 Case 5 的剩余暴露额输出加整数舍入后，单题中位 988.82。两处修复合入六题卷后重新签封，整卷中位 5,166.26，范围 5,165.69–5,192.13。按同组三轮分别对照，相当于五组中的第 4 名。修复由主办方执行。[三轮诊断数据](docs/data/doubao-diagnostic.csv)
+正式原卷为 Partial，有四题获分。只给 Case 4 补右括号后，单题中位 947.04。只给 Case 5 的剩余暴露额输出加整数舍入后，单题中位 988.82。两处修复合入六题卷后重新签封，整卷中位 5,166.26，范围 5,165.69–5,192.13。在补测时的五组中对应第 4 名，放入当前六组替换原卷则为第 5 名。榜单保留第 6 名的原卷成绩。修复由主办方执行。[三轮诊断数据](docs/data/doubao-diagnostic.csv)
 
 ## 从首次命题到 v8.7.3
 
